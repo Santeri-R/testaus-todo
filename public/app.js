@@ -62,20 +62,29 @@ function render() {
   sortTasks(tasks).forEach((t) => {
     const li = document.createElement('li');
     li.className = 'task' + (t.completed ? ' done' : '');
+    li.dataset.cy = 'task-card';
     li.dataset.id = t.id;
     li.innerHTML = `
 					<div>
-						<div class="title">${escapeHtml(t.topic)}</div>
-						<div class="desc">${escapeHtml(t.description || '')}</div>
+						<div
+							class="title"
+							data-cy="task-title">${escapeHtml(t.topic)}</div>
+						<div
+							class="desc"
+							data-cy="task-description">${escapeHtml(t.description || '')}</div>
 					</div>
 					<div class="meta">
-						<span class="badge prio-${t.priority}">
+						<span
+							class="badge prio-${t.priority}"
+							data-cy="task-priority">
 							<span class="dot"></span>
 							${t.priority.charAt(0).toUpperCase() + t.priority.slice(1)}
 						</span>
 					</div>
 					<div class="meta">
-						<span class="badge">${statusLabel(t.status)}</span>
+						<span
+							class="badge"
+							data-cy="task-status">${statusLabel(t.status)}</span>
 					</div>
 					<div class="controls">
 						<button data-action="edit" class="secondary">Edit</button>
