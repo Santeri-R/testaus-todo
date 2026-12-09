@@ -97,6 +97,17 @@ describe('Todo app', () => {
     });
   });
 
+  // TASK-001, TASK-002: Verify the optional description can be left empty.
+  it('creates a task with an empty optional description', () => {
+    cy.get('#description').should('not.have.attr', 'required');
+
+    addTask({ topic: 'Task without description' });
+
+    taskCard('Task without description').within(() => {
+      cy.get('[data-cy="task-description"]').should('have.text', '');
+    });
+  });
+
   // TASK-004: Verify Edit loads saved values and Update changes the existing task.
   it('edits a task without creating a duplicate', () => {
     addTask({
@@ -223,6 +234,42 @@ describe('Todo app', () => {
 
     cy.get('[data-cy="task-card"]').should('have.length', 1);
     taskCard('Keep me').should('be.visible');
+  });
+
+  // TASK-008: Verify deleting one task keeps the remaining tasks in the list.
+  it('deletes only the confirmed task', () => {
+    addTask({ topic: 'Delete this task' });
+    addTask({ topic: 'Keep this task' });
+    cy.on('window:confirm', (message) => {
+      expect(message).to.equal('Delete this task?');
+      return true;
+    });
+
+    taskCard('Delete this task').contains('button', 'Delete').click();
+
+    cy.get('[data-cy="task-card"]').should('have.length', 1);
+    cy.contains('[data-cy="task-title"]', 'Delete this task').should(
+      'not.exist',
+    );
+    taskCard('Keep this task').should('be.visible');
+  });
+
+  // TASK-008: Verify multiple tasks can be deleted sequentially.
+  it('bulk deletes multiple tasks', () => {
+    addTask({ topic: 'Bulk delete task 1' });
+    addTask({ topic: 'Bulk delete task 2' });
+    addTask({ topic: 'Bulk delete task 3' });
+    cy.on('window:confirm', () => true);
+
+    taskCard('Bulk delete task 1').contains('button', 'Delete').click();
+    cy.get('[data-cy="task-card"]').should('have.length', 2);
+
+    taskCard('Bulk delete task 2').contains('button', 'Delete').click();
+    cy.get('[data-cy="task-card"]').should('have.length', 1);
+
+    taskCard('Bulk delete task 3').contains('button', 'Delete').click();
+    cy.get('[data-cy="task-card"]').should('not.exist');
+    cy.contains('#empty-state', 'No tasks yet').should('be.visible');
   });
 
   // TASK-010: Verify incomplete-first, priority-first, and newest-first ordering.
