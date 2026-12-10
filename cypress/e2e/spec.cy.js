@@ -304,6 +304,61 @@ describe('Todo app', () => {
     });
   });
 
+  // TASK-012: Verify priority filters show matching tasks and can be cleared.
+  it('filters tasks by priority and clears the filter when selected again', () => {
+    addTask({ topic: 'Low task', priority: 'low' });
+    addTask({ topic: 'Medium task', priority: 'medium' });
+    addTask({ topic: 'High task', priority: 'high' });
+
+    cy.get('[data-priority-filter="medium"]').click();
+    cy.get('[data-cy="task-card"]').should('have.length', 1);
+    taskCard('Medium task').should('be.visible');
+    cy.get('[data-cy="task-title"]').should('not.contain.text', 'Low task');
+    cy.get('[data-cy="task-title"]').should('not.contain.text', 'High task');
+    cy.get('[data-priority-filter="medium"]').should(
+      'have.attr',
+      'aria-pressed',
+      'true',
+    );
+
+    cy.get('[data-priority-filter="medium"]').click();
+    cy.get('[data-cy="task-card"]').should('have.length', 3);
+    cy.get('[data-priority-filter="medium"]').should(
+      'have.attr',
+      'aria-pressed',
+      'false',
+    );
+
+    cy.get('[data-priority-filter="medium"]').click();
+    cy.get('[data-cy="task-card"]').should('have.length', 1);
+    cy.get('[data-cy="clear-priority-filter"]').click();
+    cy.get('[data-cy="task-card"]').should('have.length', 3);
+    cy.get('[data-cy="clear-priority-filter"]').should(
+      'have.attr',
+      'aria-pressed',
+      'true',
+    );
+
+    cy.get('[data-priority-filter="low"]').click();
+    cy.get('[data-cy="task-card"]').should('have.length', 1);
+    taskCard('Low task').should('be.visible');
+    cy.get('[data-priority-filter="high"]').click();
+    cy.get('[data-cy="task-card"]').should('have.length', 1);
+    taskCard('High task').should('be.visible');
+    cy.get('[data-cy="clear-priority-filter"]').click();
+    cy.get('[data-cy="task-card"]').should('have.length', 3);
+  });
+
+  it('shows an empty state when no tasks match the selected priority', () => {
+    addTask({ topic: 'Only high task', priority: 'high' });
+
+    cy.get('[data-priority-filter="low"]').click();
+    cy.get('[data-cy="task-card"]').should('not.exist');
+    cy.contains('#empty-state', 'No tasks with this priority.').should(
+      'be.visible',
+    );
+  });
+
   // TASK-011: Verify created and edited tasks persist, and deleted tasks stay deleted.
   it('persists task edits and deletions after reload', () => {
     addTask({ topic: 'Before reload' });

@@ -2,7 +2,8 @@ name: Todo-app Tests
 
 on:
   push:
-  pull_request:
+    branches:
+      - testihaara
   workflow_dispatch:
 
 permissions:

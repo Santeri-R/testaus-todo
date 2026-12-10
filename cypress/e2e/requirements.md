@@ -58,6 +58,10 @@ clean browser storage unless the requirement specifically checks persistence.
 - **E2E-TASK-011 — Persist tasks:** Created or edited tasks remain available after
   reloading the page in the same browser. Deletions also remain in effect after
   reloading.
+- **E2E-TASK-012 — Filter by priority:** Selecting Low, Medium, or High shows
+  only tasks with that priority. Selecting the active priority again or using
+  the “Poista suodatus” button clears the filter and shows all tasks. An empty
+  result displays a priority-specific message.
 
 ## Server endpoints
 

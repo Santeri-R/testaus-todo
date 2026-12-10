@@ -46,20 +46,44 @@ const list = /** @type {HTMLUListElement} */ (
 const emptyState = /** @type {HTMLElement} */ (
   document.getElementById('empty-state')
 );
+const priorityFilters = document.querySelectorAll('[data-priority-filter]');
+const clearPriorityFilter = /** @type {HTMLButtonElement} */ (
+  document.getElementById('clear-priority-filter')
+);
 
 // State
 let tasks = loadTasks();
+let activePriorityFilter = null;
 
 // Render
 function render() {
   list.innerHTML = '';
-  if (!tasks.length) {
+  const visibleTasks = activePriorityFilter
+    ? tasks.filter((task) => task.priority === activePriorityFilter)
+    : tasks;
+
+  priorityFilters.forEach((button) => {
+    button.setAttribute(
+      'aria-pressed',
+      String(button.dataset.priorityFilter === activePriorityFilter),
+    );
+  });
+  clearPriorityFilter.setAttribute(
+    'aria-pressed',
+    String(activePriorityFilter === null),
+  );
+
+  if (!visibleTasks.length) {
+    emptyState.textContent =
+      tasks.length && activePriorityFilter
+        ? 'No tasks with this priority.'
+        : 'No tasks yet. Add your first task above.';
     emptyState.style.display = 'block';
     return;
   }
   emptyState.style.display = 'none';
 
-  sortTasks(tasks).forEach((t) => {
+  sortTasks(visibleTasks).forEach((t) => {
     const li = document.createElement('li');
     li.className = 'task' + (t.completed ? ' done' : '');
     li.dataset.cy = 'task-card';
@@ -97,6 +121,20 @@ function render() {
     list.appendChild(li);
   });
 }
+
+priorityFilters.forEach((button) => {
+  button.addEventListener('click', () => {
+    const priority = button.dataset.priorityFilter;
+    activePriorityFilter =
+      activePriorityFilter === priority ? null : priority;
+    render();
+  });
+});
+
+clearPriorityFilter.addEventListener('click', () => {
+  activePriorityFilter = null;
+  render();
+});
 
 // Form handling
 form.addEventListener('submit', (e) => {

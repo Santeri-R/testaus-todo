@@ -60,7 +60,7 @@ The following features described in the application specification are not
 implemented interfaces in the current application and are therefore outside
 the scope of this unit-test file:
 
-- Pagination, virtual scrolling, search, filtering, and additional sorting
+- Pagination, virtual scrolling, search, and additional sorting
 - Due dates and due-date-based filtering or sorting
 - User authentication, session management, and user-specific visibility
 - Server-based synchronization, offline buffering, and retries
